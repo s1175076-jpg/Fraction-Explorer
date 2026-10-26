@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraction Fun for Kids!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for a kid-friendly look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #f0fdfa; /* Light teal background */
+            background-image: radial-gradient(#ccfbf1 2px, transparent 2px);
+            background-size: 30px 30px;
+        }
+
+        /* Custom Kid-Friendly Sliders */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 36px;
+            width: 36px;
+            border-radius: 50%;
+            background: #ec4899; /* Pink-500 */
+            cursor: pointer;
+            margin-top: -12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            border: 3px solid #fff;
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:active {
+            transform: scale(1.1);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 14px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 9999px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        /* Denominator Slider specific thumb color */
+        #denomSlider::-webkit-slider-thumb {
+            background: #3b82f6; /* Blue-500 */
+        }
+
+        /* Fun Animations */
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes float-up {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+        }
+        .emoji-float {
+            position: absolute;
+            font-size: 2rem;
+            animation: float-up 1s ease-out forwards;
+            pointer-events: none;
+        }
+
+        .fraction-input {
+            width: 80px;
+            text-align: center;
+            font-size: 2rem;
+            border: 4px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .fraction-input:focus {
+            border-color: #8b5cf6;
+        }
+
+        /* Custom Box Shadows for Cards */
+        .card-shadow {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05), 0 4px 0px #cbd5e1;
+        }
+        .btn-shadow {
+            box-shadow: 0 4px 0px rgba(0,0,0,0.2);
+        }
+        .btn-shadow:active {
+            box-shadow: 0 0px 0px rgba(0,0,0,0.2);
+            transform: translateY(4px);
+        }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen pb-12 flex flex-col items-center p-4 selection:bg-pink-300">
+
+    <!-- Header & Navigation -->
+    <header class="w-full max-w-4xl mt-4 mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <span class="text-5xl">🍕</span>
+            <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 drop-shadow-sm">
+                Fraction Fun!
+            </h1>
+        </div>
+        
+        <div class="flex bg-white rounded-full p-2 card-shadow w-full md:w-auto">
+            <button id="tabVisualizer" onclick="switchTab('visualizer')" class="flex-1 md:flex-none px-6 py-3 rounded-full text-lg font-bold transition-all bg-yellow-400 text-yellow-900 shadow-md transform scale-105">
+                🎨 Explore
+            </button>
+            <button id="tabQuiz" onclick="switchTab('quiz')" class="flex-1 md:flex-none px-6 py-3 rounded-full text-lg font-bold transition-all text-gray-500 hover:bg-gray-100">
+                🧠 Quiz Time
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="w-full max-w-4xl bg-white rounded-3xl p-6 md:p-10 card-shadow relative overflow-hidden">
+        
+        <!-- VISUALIZER SECTION -->
+        <section id="visualizerSection" class="flex flex-col gap-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-gray-700 mb-2">Build a Fraction!</h2>
+                <p class="text-gray-500 text-lg">Slide the colorful buttons to change the numbers.</p>
+            </div>
+
+            <!-- Sliders Area -->
+            <div class="flex flex-col md:flex-row gap-8 items-center bg-gray-50 p-6 rounded-2xl border-2 border-gray-100">
+                
+                <div class="w-full flex-1 flex flex-col gap-4">
+                    <!-- Numerator Slider -->
+                    <div class="bg-pink-100 p-4 rounded-xl border-2 border-pink-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-xl font-bold text-pink-600">Top Number (Numerator)</label>
+                            <span id="numDisplay" class="text-3xl font-bold text-pink-500 bg-white px-4 py-1 rounded-lg shadow-sm">1</span>
+                        </div>
+                        <input type="range" id="numSlider" min="1" max="12" value="1">
+                        <p class="text-sm text-pink-500 mt-2">How many pieces we have.</p>
+                    </div>
+
+                    <!-- Denominator Slider -->
+                    <div class="bg-blue-100 p-4 rounded-xl border-2 border-blue-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-xl font-bold text-blue-600">Bottom Number (Denominator)</label>
+                            <span id="denomDisplay" class="text-3xl font-bold text-blue-500 bg-white px-4 py-1 rounded-lg shadow-sm">2</span>
+                        </div>
+                        <input type="range" id="denomSlider" min="1" max="12" value="2">
+                        <p class="text-sm text-blue-500 mt-2">How many pieces make a whole.</p>
+                    </div>
+                </div>
+
+                <!-- Fraction Display -->
+                <div class="flex flex-col items-center justify-center p-6 bg-yellow-100 rounded-xl border-2 border-yellow-300 shadow-inner w-full md:w-48 h-full">
+                    <span id="fracNum" class="text-6xl font-bold text-gray-800">1</span>
+                    <hr class="w-24 border-t-8 border-gray-800 my-2 rounded-full">
+                    <span id="fracDenom" class="text-6xl font-bold text-gray-800">2</span>
+                </div>
+            </div>
+
+            <!-- Charts Area -->
+            <div class="flex flex-col gap-6 items-center w-full">
+                <div class="w-full flex flex-col items-center bg-gray-50 p-6 rounded-2xl border-2 border-gray-100">
+                    <h3 class="text-2xl font-bold text-gray-600 mb-4">Pie Chart 🍕</h3>
+                    <div id="pieContainer" class="flex flex-wrap justify-center gap-4"></div>
+                </div>
+                
+                <div class="w-full flex flex-col items-center bg-gray-50 p-6 rounded-2xl border-2 border-gray-100">
+                    <h3 class="text-2xl font-bold text-gray-600 mb-4">Bar Chart 🍫</h3>
+                    <div id="barContainer" class="flex flex-wrap justify-center gap-4 w-full"></div>
+                </div>
+            </div>
+
+            <!-- Equivalent Fraction Info -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-purple-100 p-6 rounded-2xl border-2 border-purple-300 flex flex-col items-center text-center">
+                    <h3 class="text-xl font-bold text-purple-700 mb-2">Simplified Form ✨</h3>
+                    <p class="text-4xl font-bold text-purple-600 mt-2" id="simplifiedDisplay">1/2</p>
+                    <p class="text-sm text-purple-600 mt-2">The simplest way to write it!</p>
+                </div>
+                <div class="bg-green-100 p-6 rounded-2xl border-2 border-green-300 flex flex-col items-center text-center">
+                    <h3 class="text-xl font-bold text-green-700 mb-2">Decimal Number 🔢</h3>
+                    <p class="text-4xl font-bold text-green-600 mt-2" id="decimalDisplay">0.50</p>
+                    <p class="text-sm text-green-600 mt-2">Written as a decimal.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUIZ SECTION -->
+        <section id="quizSection" class="hidden flex-col gap-8 items-center w-full">
+            
+            <div class="w-full flex justify-between items-center bg-yellow-100 p-4 rounded-2xl border-2 border-yellow-300">
+                <div class="flex items-center gap-2">
+                    <span class="text-3xl">⭐</span>
+                    <span class="text-2xl font-bold text-yellow-700">Score: <span id="scoreDisplay">0</span></span>
+                </div>
+                <button onclick="startQuiz()" class="bg-yellow-400 hover:bg-yellow-500 text-yellow-900 px-4 py-2 rounded-xl font-bold transition btn-shadow">
+                    Skip / Next ⏭️
+                </button>
+            </div>
+
+            <div class="text-center w-full max-w-lg">
+                <h2 class="text-3xl font-bold text-gray-700 mb-2">What fraction is this?</h2>
+                <p class="text-gray-500 text-lg mb-6">Count the colored pieces and the total pieces!</p>
+                
+                <div class="bg-gray-50 p-6 rounded-2xl border-2 border-gray-100 flex justify-center items-center min-h-[250px] mb-8 w-full" id="quizChartContainer">
+                    <!-- Quiz Chart goes here -->
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center justify-center gap-6 bg-blue-50 p-8 rounded-3xl border-2 border-blue-200 relative w-full">
+                    <div class="flex flex-col items-center gap-2">
+                        <input type="number" id="quizNum" placeholder="?" class="fraction-input text-pink-500 bg-white" min="1">
+                        <hr class="w-24 border-t-8 border-gray-800 rounded-full">
+                        <input type="number" id="quizDenom" placeholder="?" class="fraction-input text-blue-500 bg-white" min="1">
+                    </div>
+                    
+                    <button onclick="checkQuiz()" class="bg-green-400 hover:bg-green-500 text-white text-xl px-6 py-6 rounded-2xl font-bold transition btn-shadow flex flex-col items-center w-full md:w-auto mt-4 md:mt-0">
+                        <span class="text-3xl mb-1">✔️</span>
+                        Check!
+                    </button>
+                </div>
+
+                <div id="quizFeedback" class="min-h-[4rem] h-auto mt-6 flex flex-col items-center justify-center text-xl md:text-2xl font-bold opacity-0 transition-opacity text-center w-full p-2">
+                    <!-- Feedback text -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // DOM Elements
+        const numSlider = document.getElementById('numSlider');
+        const denomSlider = document.getElementById('denomSlider');
+        const numDisplay = document.getElementById('numDisplay');
+        const denomDisplay = document.getElementById('denomDisplay');
+        const fracNum = document.getElementById('fracNum');
+        const fracDenom = document.getElementById('fracDenom');
+        const pieContainer = document.getElementById('pieContainer');
+        const barContainer = document.getElementById('barContainer');
+        const simplifiedDisplay = document.getElementById('simplifiedDisplay');
+        const decimalDisplay = document.getElementById('decimalDisplay');
+        
+        // Sections
+        const visualizerSection = document.getElementById('visualizerSection');
+        const quizSection = document.getElementById('quizSection');
+        const tabVisualizer = document.getElementById('tabVisualizer');
+        const tabQuiz = document.getElementById('tabQuiz');
+
+        // Quiz Elements
+        const quizChartContainer = document.getElementById('quizChartContainer');
+        const quizNum = document.getElementById('quizNum');
+        const quizDenom = document.getElementById('quizDenom');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const quizFeedback = document.getElementById('quizFeedback');
+
+        // State
+        let currentMode = 'visualizer';
+        let qN = 0;
+        let qD = 0;
+        let score = 0;
+        let isQuizChecking = false;
+
+        // Utilities
+        function gcd(a, b) {
+            return b === 0 ? a : gcd(b, a % b);
+        }
+
+        function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
+            const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+            return {
+                x: centerX + (radius * Math.cos(angleInRadians)),
+                y: centerY + (radius * Math.sin(angleInRadians))
+            };
+        }
+
+        function createPieChart(n, d, size = 150) {
+            // Handle improper fractions by creating multiple SVGs
+            const totalCircles = Math.max(1, Math.ceil(n / d));
+            let svgs = '';
+
+            for (let c = 0; c < totalCircles; c++) {
+                const piecesToColor = Math.max(0, Math.min(d, n - (c * d)));
+                const cx = size / 2;
+                const cy = size / 2;
+                const radius = (size / 2) - 10;
+                
+                let paths = '';
+                
+                if (d === 1) {
+                    // Special case for denominator 1 (full circle)
+                    const fill = piecesToColor > 0 ? '#f472b6' : '#f8fafc'; // pink-400 or slate-50
+                    paths += `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${fill}" stroke="#334155" stroke-width="3"/>`;
+                } else {
+                    const angleStep = 360 / d;
+                    for (let i = 0; i < d; i++) {
+                        const startAngle = i * angleStep;
+                        const endAngle = (i + 1) * angleStep;
+                        const fill = i < piecesToColor ? '#f472b6' : '#f8fafc';
+                        
+                        const start = polarToCartesian(cx, cy, radius, endAngle);
+                        const end = polarToCartesian(cx, cy, radius, startAngle);
+                        const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+                        
+                        const pathData = [
+                            "M", start.x, start.y,
+                            "A", radius, radius, 0, largeArcFlag, 0, end.x, end.y,
+                            "L", cx, cy,
+                            "Z"
+                        ].join(" ");
+                        
+                        paths += `<path d="${pathData}" fill="${fill}" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>`;
+                    }
+                }
+
+                svgs += `<svg width="${size}" height="${size}" class="animate-pop shadow-sm rounded-full overflow-visible">${paths}</svg>`;
+            }
+            return svgs;
+        }
+
+        function createBarChart(n, d, width = 300, height = 60) {
+            const totalBars = Math.max(1, Math.ceil(n / d));
+            let svgs = '';
+
+            for (let c = 0; c < totalBars; c++) {
+                const piecesToColor = Math.max(0, Math.min(d, n - (c * d)));
+                const rectWidth = width / d;
+                let rects = '';
+
+                for (let i = 0; i < d; i++) {
+                    const x = i * rectWidth;
+                    const fill = i < piecesToColor ? '#38bdf8' : '#f8fafc'; // sky-400 or slate-50
+                    rects += `<rect x="${x}" y="0" width="${rectWidth}" height="${height}" fill="${fill}" stroke="#334155" stroke-width="3" stroke-linejoin="round" />`;
+                }
+
+                svgs += `<svg width="${width}" height="${height}" class="animate-pop mb-4 shadow-sm rounded-md overflow-visible">${rects}</svg>`;
+            }
+            return svgs;
+        }
+
+        function updateVisualizer() {
+            const n = parseInt(numSlider.value);
+            const d = parseInt(denomSlider.value);
+
+            // Update Displays
+            numDisplay.innerText = n;
+            denomDisplay.innerText = d;
+            fracNum.innerText = n;
+            fracDenom.innerText = d;
+
+            // Draw Charts
+            pieContainer.innerHTML = createPieChart(n, d, window.innerWidth < 500 ? 120 : 160);
+            barContainer.innerHTML = createBarChart(n, d, window.innerWidth < 500 ? 250 : 350, 60);
+
+            // Calculate Equivalents
+            const divisor = gcd(n, d);
+            const simpN = n / divisor;
+            const simpD = d / divisor;
+            
+            if (simpD === 1) {
+                simplifiedDisplay.innerText = simpN; // Whole number
+            } else {
+                simplifiedDisplay.innerText = `${simpN} / ${simpD}`;
+            }
+
+            const decimal = (n / d).toFixed(2);
+            decimalDisplay.innerText = decimal;
+        }
+
+        // --- Quiz Logic ---
+        function switchTab(mode) {
+            currentMode = mode;
+            if (mode === 'visualizer') {
+                visualizerSection.classList.remove('hidden');
+                visualizerSection.classList.add('flex');
+                quizSection.classList.add('hidden');
+                quizSection.classList.remove('flex');
+                
+                tabVisualizer.className = "flex-1 md:flex-none px-6 py-3 rounded-full text-lg font-bold transition-all bg-yellow-400 text-yellow-900 shadow-md transform scale-105";
+                tabQuiz.className = "flex-1 md:flex-none px-6 py-3 rounded-full text-lg font-bold transition-all text-gray-500 hover:bg-gray-100 bg-white";
+                
+                updateVisualizer();
+            } else {
+                visualizerSection.classList.add('hidden');
+                visualizerSection.classList.remove('flex');
+                quizSection.classList.remove('hidden');
+                quizSection.classList.add('flex');
+                
+                tabQuiz.className = "flex-1 md:flex-none px-6 py-3 rounded-full text-lg font-bold transition-all bg-yellow-400 text-yellow-900 shadow-md transform scale-105";
+                tabVisualizer.className = "flex-1 md:flex-none px-6 py-3 rounded-full text-lg font-bold transition-all text-gray-500 hover:bg-gray-100 bg-white";
+                
+                startQuiz();
+            }
+        }
+
+        function startQuiz() {
+            isQuizChecking = false;
+            // Generate random proper fraction for kids
+            qD = Math.floor(Math.random() * 8) + 2; // 2 to 9
+            qN = Math.floor(Math.random() * qD) + 1; // 1 to qD
+            
+            // Randomly choose pie or bar for quiz
+            const usePie = Math.random() > 0.5;
+            if (usePie) {
+                quizChartContainer.innerHTML = createPieChart(qN, qD, 200);
+            } else {
+                quizChartContainer.innerHTML = createBarChart(qN, qD, 300, 80);
+            }
+
+            // Reset inputs & feedback
+            quizNum.value = '';
+            quizDenom.value = '';
+            quizFeedback.style.opacity = '0';
+            quizNum.focus();
+        }
+
+        function createFloatingEmoji(emoji, x, y) {
+            const el = document.createElement('div');
+            el.innerText = emoji;
+            el.className = 'emoji-float';
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        function checkQuiz() {
+            if (isQuizChecking) return;
+            
+            const userN = parseInt(quizNum.value);
+            const userD = parseInt(quizDenom.value);
+
+            if (isNaN(userN) || isNaN(userD)) {
+                showFeedback("Please enter numbers! 🤔", "text-orange-500");
+                return;
+            }
+
+            isQuizChecking = true;
+
+            // In this quiz, we want the exact visual fraction, not simplified
+            if (userN === qN && userD === qD) {
+                // Correct!
+                score += 10;
+                scoreDisplay.innerText = score;
+                showFeedback("Awesome! You got it! 🎉", "text-green-500");
+                
+                // Spawn emojis around the button
+                const btnRect = document.querySelector('button[onclick="checkQuiz()"]').getBoundingClientRect();
+                for(let i=0; i<5; i++) {
+                    setTimeout(() => {
+                        createFloatingEmoji('⭐', btnRect.left + Math.random()*btnRect.width, btnRect.top + Math.random()*btnRect.height);
+                    }, i * 100);
+                }
+
+                setTimeout(startQuiz, 2000);
+            } else {
+                // Wrong with educational hint
+                const divisor = gcd(qN, qD);
+                const simpN = qN / divisor;
+                const simpD = qD / divisor;
+                
+                let hintText = `Oops! The top is the colored pieces (${qN}), and the bottom is total pieces (${qD}).`;
+                if (divisor > 1) {
+                    hintText += `<br><span class="text-lg text-gray-600 mt-2 block font-normal">Hint: This visual fraction simplifies to <b>${simpN}/${simpD}</b>.</span>`;
+                }
+
+                showFeedback(hintText, "text-red-500");
+                quizNum.value = '';
+                quizDenom.value = '';
+                isQuizChecking = false;
+                quizNum.focus();
+            }
+        }
+
+        function showFeedback(text, colorClass) {
+            quizFeedback.innerHTML = text;
+            quizFeedback.className = `min-h-[4rem] h-auto mt-6 flex flex-col items-center justify-center text-xl md:text-2xl font-bold transition-opacity duration-300 ${colorClass} animate-pop text-center w-full p-2`;
+            quizFeedback.style.opacity = '1';
+        }
+
+        // Event Listeners
+        numSlider.addEventListener('input', updateVisualizer);
+        denomSlider.addEventListener('input', updateVisualizer);
+
+        // Allow pressing Enter in quiz inputs
+        quizNum.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') quizDenom.focus();
+        });
+        quizDenom.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkQuiz();
+        });
+
+        // Initialize
+        updateVisualizer();
+
+        // Handle resize for redrawing SVGs properly
+        window.addEventListener('resize', () => {
+            if (currentMode === 'visualizer') {
+                updateVisualizer();
+            } else {
+                // Redraw quiz chart to fit
+                const usePie = quizChartContainer.innerHTML.includes('circle') || quizChartContainer.innerHTML.includes('path');
+                if (usePie) {
+                    quizChartContainer.innerHTML = createPieChart(qN, qD, 200);
+                } else {
+                    quizChartContainer.innerHTML = createBarChart(qN, qD, 300, 80);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
